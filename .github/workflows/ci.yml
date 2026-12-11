@@ -31,7 +31,8 @@ jobs:
       - name: install development dependencies
         run: make install-deps
 
-      - uses: ./.github/actions/setup-grafana-bench
+      - id: setup-bench
+        uses: ./.github/actions/setup-grafana-bench
         with:
           version: false
 
@@ -41,6 +42,9 @@ jobs:
       - name: test
         env:
           SERVICE_VERSION: ${{ startsWith(github.ref, 'refs/tags/v') && github.ref_name || 'ci' }}
+          PROMETHEUS_URL: ${{ steps.setup-bench.outputs.prometheus_url }}
+          PROMETHEUS_USER: ${{ steps.setup-bench.outputs.prometheus_user }}
+          PROMETHEUS_PASSWORD: ${{ steps.setup-bench.outputs.prometheus_password }}
         run: |
           grafana-bench test \
             --service grafana-bench \
@@ -70,6 +74,7 @@ jobs:
           cache: false
 
       - name: Setup Prometheus secrets
+        id: setup-bench
         uses: ./.github/actions/setup-grafana-bench
         with:
           version: false  # Only setup secrets, skip installation
@@ -80,6 +85,9 @@ jobs:
       - name: Run Go benchmarks with Prometheus metrics
         env:
           SERVICE_VERSION: ${{ startsWith(github.ref, 'refs/tags/v') && github.ref_name || github.sha }}
+          PROMETHEUS_URL: ${{ steps.setup-bench.outputs.prometheus_url }}
+          PROMETHEUS_USER: ${{ steps.setup-bench.outputs.prometheus_user }}
+          PROMETHEUS_PASSWORD: ${{ steps.setup-bench.outputs.prometheus_password }}
         run: |
           grafana-bench test \
             --service grafana-bench \
@@ -95,6 +103,8 @@ jobs:
             --log-level info
 
       - name: Verify benchmark metrics were captured
+        env:
+          PROMETHEUS_URL: ${{ steps.setup-bench.outputs.prometheus_url }}
         run: |
           echo "✅ Benchmark run completed successfully"
           echo "Metrics exported to Prometheus at: $PROMETHEUS_URL"
@@ -125,7 +135,7 @@ jobs:
         run: go install
 
       - id: get-secrets
-        uses: grafana/shared-workflows/actions/get-vault-secrets@f1614b210386ac420af6807a997ac7f6d96e477a # get-vault-secrets/v1.3.1
+        uses: grafana/shared-workflows/actions/get-vault-secrets@9db747257befb42b5a69e806d2eb3f722110e0e0 # get-vault-secrets/v2.2.1
         with:
           # Secrets placed in the ci/repo/grafana/<repo>/<path> path in Vault
           repo_secrets: |
@@ -134,6 +144,7 @@ jobs:
       - name: Test Slack Notifications
         env:
           SUITE_REPO_TOKEN: ${{ secrets.GITHUB_TOKEN }}
+          SLACK_TOKEN: ${{ fromJSON(steps.get-secrets.outputs.secrets).SLACK_TOKEN }}
         run: |
           grafana-bench test \
             --service grafana \
@@ -204,7 +215,7 @@ jobs:
           fi
 
       - id: get-secrets
-        uses: grafana/shared-workflows/actions/get-vault-secrets@f1614b210386ac420af6807a997ac7f6d96e477a # get-vault-secrets/v1.3.1
+        uses: grafana/shared-workflows/actions/get-vault-secrets@9db747257befb42b5a69e806d2eb3f722110e0e0 # get-vault-secrets/v2.2.1
         with:
           # Secrets placed in the ci/repo/grafana/<repo>/<path> path in Vault
           repo_secrets: |
@@ -213,10 +224,13 @@ jobs:
       - name: --slack-notifier-permissions should pass
         env:
           SUITE_REPO_TOKEN: ${{ secrets.GITHUB_TOKEN }}
+          SLACK_TOKEN: ${{ fromJSON(steps.get-secrets.outputs.secrets).SLACK_TOKEN }}
         run: |
           grafana-bench validate --check-slack-permissions
 
       - name: --slack-notifier-permissions should fail if we don't have permissions on a channel
+        env:
+          SLACK_TOKEN: ${{ fromJSON(steps.get-secrets.outputs.secrets).SLACK_TOKEN }}
         run: |
           mv codeowners-mapping.yaml codeowners-mapping.yaml.tmp
           cat > codeowners-mapping.yaml << 'EOF'
@@ -339,6 +353,7 @@ jobs:
       - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7
 
       - name: Test setup-grafana-bench action with known binary
+        id: setup-bench
         uses: ./.github/actions/setup-grafana-bench
         with:
           version: 'v0.6.6'
@@ -348,9 +363,13 @@ jobs:
           grafana-bench version
           which grafana-bench
 
-      - name: Verify environment variables are set
+      - name: Verify outputs are set
+        env:
+          PROMETHEUS_URL: ${{ steps.setup-bench.outputs.prometheus_url }}
+          PROMETHEUS_USER: ${{ steps.setup-bench.outputs.prometheus_user }}
+          PROMETHEUS_PASSWORD: ${{ steps.setup-bench.outputs.prometheus_password }}
         run: |
-          echo "Checking Prometheus environment variables..."
+          echo "Checking Prometheus outputs..."
           if [ -z "$PROMETHEUS_URL" ]; then
             echo "❌ PROMETHEUS_URL is not set"
             exit 1
@@ -372,7 +391,7 @@ jobs:
             echo "✅ PROMETHEUS_PASSWORD is set"
           fi
 
-          echo "All Prometheus environment variables are properly set!"
+          echo "All Prometheus outputs are properly set!"
 
       - name: Test setup-grafana-bench action with go install fallback (missing binary)
         uses: ./.github/actions/setup-grafana-bench
