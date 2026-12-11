@@ -7,13 +7,13 @@ inputs:
 outputs:
   prometheus_url:
     description: 'Prometheus URL fetched from Vault'
-    value: ${{ fromJSON(steps.get-secrets.outputs.secrets).PROMETHEUS_URL }}
+    value: ${{ fromJSON(steps.get-secrets.outputs.secrets || '{}').PROMETHEUS_URL }}
   prometheus_user:
     description: 'Prometheus username fetched from Vault'
-    value: ${{ fromJSON(steps.get-secrets.outputs.secrets).PROMETHEUS_USER }}
+    value: ${{ fromJSON(steps.get-secrets.outputs.secrets || '{}').PROMETHEUS_USER }}
   prometheus_password:
     description: 'Prometheus password fetched from Vault'
-    value: ${{ fromJSON(steps.get-secrets.outputs.secrets).PROMETHEUS_PASSWORD }}
+    value: ${{ fromJSON(steps.get-secrets.outputs.secrets || '{}').PROMETHEUS_PASSWORD }}
 runs:
   using: 'composite'
   steps:
