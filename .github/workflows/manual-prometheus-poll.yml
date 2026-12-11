@@ -28,8 +28,9 @@ jobs:
       - name: checkout code
         uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7
 
-      - name: get vault secrets for prometheus monitoring  
-        uses: grafana/shared-workflows/actions/get-vault-secrets@979bc5d3fd4ea82383d3f1362c34041687c74304
+      - name: get vault secrets for prometheus monitoring
+        id: get-secrets
+        uses: grafana/shared-workflows/actions/get-vault-secrets@9db747257befb42b5a69e806d2eb3f722110e0e0 # get-vault-secrets/v2.2.1
         with:
           repo_secrets: |
             PROMETHEUS_URL=prometheus_url:prometheus_url
@@ -41,6 +42,9 @@ jobs:
           TARGET_SHA: ${{ inputs.target_sha }}
           TIMEOUT_MINUTES: ${{ inputs.timeout_minutes }}
           POLL_INTERVAL: ${{ inputs.poll_interval_seconds }}
+          PROMETHEUS_URL: ${{ fromJSON(steps.get-secrets.outputs.secrets).PROMETHEUS_URL }}
+          PROMETHEUS_USER: ${{ fromJSON(steps.get-secrets.outputs.secrets).PROMETHEUS_USER }}
+          PROMETHEUS_TOKEN: ${{ fromJSON(steps.get-secrets.outputs.secrets).PROMETHEUS_TOKEN }}
         run: |
           set -euo pipefail
           
