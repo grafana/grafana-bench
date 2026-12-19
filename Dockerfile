@@ -34,7 +34,7 @@ RUN CGO_ENABLED=0 go build \
 # Production slim image - no fixuid needed
 
 FROM grafana/k6:2.3.0@sha256:9c2dee7f8ed74d317e4027c06a10f169b625638189de8d4555d0b3486a5aeb34 AS k6
-FROM alpine:3.23 AS runtime
+FROM alpine:3.25@sha256:deacde40308b959536d03736c06b3d40e090189155a25fe244ec5c606cf9dc2e AS runtime
 
 USER root
 RUN apk add --no-cache ca-certificates git wget
