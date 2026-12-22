@@ -30,17 +30,17 @@ For authentication, pass credentials via `--test-env`:
     "e2e": "playwright test"
   },
   "dependencies": {
-    "@playwright/test": "^1.42.1",
-    "playwright": "^1.42.1"
+    "@playwright/test": "^1.66.1",
+    "playwright": "^1.66.1"
   },
   "devDependencies": {
-    "@grafana/plugin-e2e": "^1.10.0",
+    "@grafana/plugin-e2e": "^3.15.4",
     "@types/node": "^22.7.7"
   }
 }
 ```
 
-> plugin-e2e must be >= 1.10.0
+> **Important:** Use plugin-e2e 3.15.4 or later. The `grafana-bench-playwright` image ships Node 26, and earlier plugin-e2e releases limit the supported Node version to 24 or lower, so `yarn install` fails. See [yarn install fails on an incompatible Node engine](#yarn-install-fails-on-an-incompatible-node-engine).
 
 ### playwright.config.ts
 
@@ -239,6 +239,38 @@ The `grafana-bench-playwright` image already includes all system dependencies. Y
 **How it works:** The Docker image bundles browsers for a specific Playwright version. When your `package.json` specifies a different version, running `playwright install` downloads the matching browsers to `~/.cache/ms-playwright`.
 
 **Solution:** This is expected. Just run `playwright install chromium` (without `--with-deps`) in your prepare command and it will handle version alignment automatically.
+
+> **Tip:** If your Playwright version matches the version bundled in the image, you can use the bundled browsers instead of downloading them. Bench doesn't pass the image's `PLAYWRIGHT_BROWSERS_PATH` through to the test process, so Playwright looks in `~/.cache/ms-playwright` by default. Pass the path explicitly and drop `playwright install` from `--pw-prepare`:
+>
+> ```sh
+> --pw-prepare "yarn install" \
+> --test-env PLAYWRIGHT_BROWSERS_PATH=/ms-playwright
+> ```
+>
+> If the versions don't match, Playwright fails with "Executable doesn't exist" because the bundled browsers are for a different Playwright version.
+
+### yarn install fails on an incompatible Node engine
+
+**Problem:**
+
+```text
+error @grafana/plugin-e2e@3.15.2: The engine "node" is incompatible with this module. Expected version ">=20 <=24". Got "26.15.1".
+error Found incompatible module.
+```
+
+**Cause:** The `grafana-bench-playwright` image ships a recent Node release (Node 26 at the time of writing). Some package releases declare a maximum supported Node version in `engines.node`, and yarn refuses to install them. Several older `@grafana/plugin-e2e` releases do this, for example 3.15.3 (`>=20 <=24`) and 1.19.9 (`>=18 <=22`).
+
+**Solution:** Upgrade `@grafana/plugin-e2e` to 3.15.4 or later:
+
+```sh
+yarn add --dev @grafana/plugin-e2e@^3.15.4
+```
+
+If you can't upgrade yet, skip the engine check in your prepare command:
+
+```sh
+--pw-prepare "yarn install --ignore-engines; yarn playwright install chromium"
+```
 
 ### "Executable doesn't exist"
 
