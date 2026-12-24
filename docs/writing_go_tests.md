@@ -207,7 +207,7 @@ jobs:
       - name: Setup Grafana Bench
         uses: grafana/grafana-bench/.github/actions/setup-grafana-bench@a7a70812cd7247a3494bb6466de1566dd34e385f
         with:
-          version: 'v1.2.1'
+          version: 'v1.3.0'
 
       - name: Run tests
         run: |
@@ -235,7 +235,7 @@ suite:
 
 service:
   name: "my-service"
-  version: "v1.2.1"
+  version: "v1.3.0"
 
 test:
   runner: "go"
