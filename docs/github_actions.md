@@ -12,14 +12,14 @@ The `setup-grafana-bench` action downloads and installs the pre-built binary for
 - name: Setup Grafana Bench
   uses: grafana/grafana-bench/.github/actions/setup-grafana-bench@a7a70812cd7247a3494bb6466de1566dd34e385f
   with:
-    version: 'v1.2.1'
+    version: 'v1.3.0'
 ```
 
 **Supported platforms:** Linux (amd64, arm64), macOS (amd64, arm64), Windows (amd64). If binary download fails, the action falls back to `go install`.
 
 | Input | Description | Required |
 |-------|-------------|----------|
-| `version` | Version to install (e.g. `v1.2.1`) | Yes |
+| `version` | Version to install (e.g. `v1.3.0`) | Yes |
 
 ### Setup action vs Docker
 
@@ -53,7 +53,7 @@ jobs:
       - name: Setup Grafana Bench
         uses: grafana/grafana-bench/.github/actions/setup-grafana-bench@a7a70812cd7247a3494bb6466de1566dd34e385f
         with:
-          version: 'v1.2.1'
+          version: 'v1.3.0'
 
       - name: Run K6 tests
         run: |
@@ -76,7 +76,7 @@ jobs:
           docker run --rm \
             --network=host \
             --volume="./:/tests/" \
-            ghcr.io/grafana/grafana-bench-playwright:v1.2.1 test \
+            ghcr.io/grafana/grafana-bench-playwright:v1.3.0 test \
             --service grafana \
             --service-url http://localhost:3000 \
             --service-version latest \
@@ -155,7 +155,7 @@ When using Docker, pass the variables explicitly with `-e`:
             -e PROMETHEUS_URL \
             -e PROMETHEUS_USER \
             -e PROMETHEUS_PASSWORD \
-            ghcr.io/grafana/grafana-bench:v1.2.1 test \
+            ghcr.io/grafana/grafana-bench:v1.3.0 test \
             --service grafana \
             --service-url http://localhost:3000 \
             --service-version latest \
@@ -237,7 +237,7 @@ jobs:
           docker run --rm \
             --network=host \
             --volume="./:/tests/" \
-            ghcr.io/grafana/grafana-bench:v1.2.1 test \
+            ghcr.io/grafana/grafana-bench:v1.3.0 test \
             --service grafana \
             --service-url "http://localhost:3000" \
             --service-version latest \
