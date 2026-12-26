@@ -187,7 +187,7 @@ jobs:
 
   publish-to-enghub:
     if: github.event_name == 'push'
-    uses: grafana/shared-workflows/.github/workflows/publish-techdocs.yaml@main
+    uses: grafana/shared-workflows/.github/workflows/publish-techdocs.yaml@ea274225595a45d77c612cde79349275234e7a6e # main
     secrets: inherit
     permissions:
       contents: read
